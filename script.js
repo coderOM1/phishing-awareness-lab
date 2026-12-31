@@ -1,69 +1,40 @@
+const form = document.querySelector("form");
 
-const form = document.getElementById("loginForm");
-const message = document.getElementById("message");
-
-form.addEventListener("submit", async function(event) {
-
+form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const username = document
-        .getElementById("username")
-        .value.trim();
-
-    if (!username) {
-        message.textContent = "Please enter a demo username.";
-        return;
-    }
-
     const consent = confirm(
-        "This is an educational awareness test. " +
-        "Your demo username and completion status " +
-        "will be recorded anonymously. Continue?"
+        "This is an educational simulation. Only your demo alias and test completion status will be recorded. Continue?"
     );
 
-    if (!consent) {
-        message.textContent = "Submission cancelled.";
-        return;
-    }
+    if (!consent) return;
 
-    const responseData = {
-        demo_username: username,
-        consent: true,
-        completed: true
-    };
+    const username = document.querySelector("#username").value.trim();
 
     try {
-
         const response = await fetch("/submit", {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
-            body: JSON.stringify(responseData)
-
+            body: JSON.stringify({
+                demo_username: username,
+                consent: true,
+                completed: true
+            })
         });
 
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.error || "Submission failed");
+            alert(result.message || "Unable to submit.");
+            return;
         }
 
-        message.textContent =
-            "Awareness test submitted successfully!";
-
+        alert("Awareness test recorded successfully!");
         form.reset();
 
     } catch (error) {
-
-        message.textContent =
-            "Could not submit. Please check the server.";
-
-        console.error(error);
-
+        alert("Server connection failed. Please try again.");
     }
-
 });
